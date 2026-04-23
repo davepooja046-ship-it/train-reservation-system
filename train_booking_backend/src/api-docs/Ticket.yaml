@@ -1,0 +1,189 @@
+tags:
+  - name: Tickets
+    description: Ticket management APIs
+
+paths:
+  /tickets/add:
+    post:
+      summary: Create a new ticket
+      tags: [Tickets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Ticket"
+      responses:
+        "201":
+          description: Ticket created successfully
+        "400":
+          description: Invalid input
+
+  /tickets/list/{userId}:
+    get:
+      summary: Get all tickets by User ID
+      tags: [Tickets]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID
+      responses:
+        "200":
+          description: List of all tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+
+  /tickets/list:
+    get:
+      summary: Get all tickets
+      tags: [Tickets]
+      responses:
+        "200":
+          description: Ticket details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "404":
+          description: Ticket not found
+
+  /tickets/update/{id}:
+    put:
+      summary: Update ticket by ID
+      tags: [Tickets]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Ticket ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Ticket"
+      responses:
+        "200":
+          description: Ticket updated successfully
+        "404":
+          description: Ticket not found
+
+  /tickets/delete/{id}:
+    delete:
+      summary: Delete ticket by ID
+      tags: [Tickets]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Ticket ID
+      responses:
+        "200":
+          description: Ticket deleted successfully
+        "404":
+          description: Ticket not found
+
+  /tickets/export/excel:
+    post:
+      summary: Export Excel Of Tickets
+      tags: [Tickets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - filter
+                - sort
+              properties:
+                filter:
+                  type: object
+                  example: { ids: [1], eventIds: [6] }
+                sort:
+                  type: object
+                  example: { sortBy: "id", orderBy: "ASC" }
+      responses:
+        "200":
+          description: Successful response - returns an Excel file
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Bad Request
+        "404":
+          description: Not Found
+        "500":
+          description: Internal Server Error
+
+  /tickets/filter:
+    post:
+      summary: Tickets List With Filter
+      tags: [Tickets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - filter
+                - sort
+                - page
+              properties:
+                filter:
+                  type: object
+                  example: { ids: [1], eventIds: [6] }
+                sort:
+                  type: object
+                  example: { sortBy: "id", orderBy: "ASC" }
+                page:
+                  type: object
+                  example: { pageNumber: 0, pageLimit: 10 }
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Success
+
+components:
+  schemas:
+    Ticket:
+      type: object
+      required:
+        - userId
+        - eventId
+        - seats
+        - price
+      properties:
+        userId:
+          type: integer
+          description: User ID to which the ticket belongs
+        eventId:
+          type: integer
+          description: Train (Event) ID to which the ticket belongs
+        seats:
+          type: array
+          items:
+            type: string
+          description: List of seat numbers booked
+        price:
+          type: number
+          format: double
+          description: Total ticket price
+      example:
+        userId: 101
+        eventId: 5
+        seats: ["Coach A-1", "Coach A-2"]
+        price: 120.00

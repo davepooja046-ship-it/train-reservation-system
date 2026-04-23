@@ -1,0 +1,208 @@
+tags:
+  - name: Events
+    description: Train management APIs
+
+paths:
+  /events:
+    post:
+      summary: Create a new trip
+      tags: [Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Event"
+      responses:
+        "201":
+          description: Trip created successfully
+        "400":
+          description: Invalid input
+
+  /events/list:
+    post:
+      summary: Get all Trips
+      tags: [Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventList"
+      responses:
+        "200":
+          description: List of all trips
+        "400":
+          description: Invalid input
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+
+  /events/{id}:
+    get:
+      summary: Get trip by ID
+      tags: [Events]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Event ID
+      responses:
+        "200":
+          description: Trip details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: Trip not found
+
+    put:
+      summary: Update trip by ID
+      tags: [Events]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Event ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Event"
+      responses:
+        "200":
+          description: Trip updated successfully
+        "404":
+          description: Trip not found
+
+    delete:
+      summary: Delete trip by ID
+      tags: [Events]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Event ID
+      responses:
+        "200":
+          description: Trip deleted successfully
+        "404":
+          description: Trip not found
+
+  /events/filter:
+    post:
+      summary: Events List With Filter
+      tags: [Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - filter
+                - sort
+                - page
+              properties:
+                filter:
+                  type: object
+                  example:
+                    {
+                      ids: [1],
+                      statuses: ["LAUNCHED", "CANCELLED", "CONFIRMED", "PENDING"],
+                      startDate: "2026-02-02",
+                      originCity: "London",
+                      destinationCity: "Manchester",
+                      active: true
+                    }
+                sort:
+                  type: object
+                  example: { sortBy: "id", orderBy: "ASC" }
+                page:
+                  type: object
+                  example: { pageNumber: 0, pageLimit: 10 }
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Success
+
+components:
+  schemas:
+    Event:
+      type: object
+      required:
+        - trainName
+        - price
+        - originCity
+        - destinationCity
+        - departureDate
+        - seatCapacity
+      properties:
+        id:
+          type: integer
+        trainName:
+          type: string
+          description: Name of the train
+        price:
+          type: number
+          format: double
+          description: Ticket price
+        originCity:
+          type: string
+          description: Starting city
+        destinationCity:
+          type: string
+          description: Arrival city
+        departureDate:
+          type: string
+          format: date-time
+          description: Date and time of departure
+        seatCapacity:
+          type: integer
+          description: Total seats available
+        bookedSeats:
+          type: integer
+          description: Total seats already booked
+        status:
+          type: string
+          enum: [LAUNCHED, CANCELLED, CONFIRMED, PENDING]
+        active:
+          type: boolean
+        softDelete:
+          type: boolean
+      example:
+        trainName: "Express 2026"
+        price: 95.50
+        originCity: "London"
+        destinationCity: "Manchester"
+        departureDate: "2026-05-10T14:30:00.000Z"
+        seatCapacity: 200
+        bookedSeats: 0
+        status: "PENDING"
+        active: true
+        softDelete: false
+
+    EventList:
+      type: object
+      required:
+        - isAdminEvent
+        - isEventPage
+      properties:
+        isAdminEvent:
+          type: boolean
+          description: Event for Admin role
+        isEventPage:
+          type: boolean
+          description: Event for event page
+      example:
+        isAdminEvent: true
+        isEventPage: true
